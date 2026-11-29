@@ -1,0 +1,133 @@
+\documentclass[a4paper,9pt]{article}
+
+% Pakiety podstawowe
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern} % <--- NAPRAWA POLSKICH ZNAKÓW (ą, ę, ć, ł, ń, ó, ś, ź, ż)
+\usepackage[polish]{babel}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{array}
+
+% Ciasniejsze marginesy strony (gwarancja 1 strony)
+\geometry{top=1.0cm, bottom=1.0cm, left=1.3cm, right=1.3cm}
+
+% Kolory
+\definecolor{primary}{HTML}{1A252C}    % Ciemnoszary / Grafit
+\definecolor{PRIMARY}{HTML}{1A252C}    % Alias for primary (uppercase)
+\definecolor{accent}{HTML}{8B0000}     % Ciemnoczerwony / Bordo
+\definecolor{textgray}{HTML}{4A5568}   % Stonowany szary
+
+% Konfiguracja linków
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent
+}
+
+% Formatowanie sekcji (mniejsze odstepy gora/dol)
+\titleformat{\section}
+  {\color{accent}\normalsize\bfseries\uppercase}
+  {}{0em}{}
+  [\color{primary}\titlerule]
+
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+
+% Globalne zaciesnienie list
+\setlist[itemize]{leftmargin=1.3em, itemsep=1pt, topsep=1pt, parsep=0pt}
+
+% Wyłączenie wcięć akapitowych i numeracji stron
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==================== NAGŁÓWEK ====================
+\begin{center}
+    {\huge \bfseries \color{primary} GERALT Z RIVII}\\[2pt]
+    {\large \bfseries \color{accent} Senior Threat \& Risk Management Specialist}\\[3pt]
+    \small \color{textgray}
+    Kaer Morhen, Królestwa Północy \quad$\cdot$\quad +48 600 100 200 \quad$\cdot$\quad 
+    \href{mailto:geralt@kaermorhen.realm}{geralt@kaermorhen.realm} \quad$\cdot$\quad 
+    \href{https://linkedin.com}{linkedin.com/in/geralt-of-rivia}
+\end{center}
+
+% ==================== PODSUMOWANIE ZAWODOWE ====================
+\section{Podsumowanie Zawodowe}
+Ekspert ds. eliminacji zagrożeń fizycznych i biochemicznych z ponad 100-letnim doświadczeniem w pracy terenowej. Specjalizuję się w zarządzaniu ryzykiem, audytach bezpieczeństwa w obiektach o wysokim stopniu zagrożenia oraz rozstrzyganiu sytuacji kryzysowych. Wykazuję się chłodnym profesjonalizmem w warunkach skrajnego stresu, niezależnością i ścisłą neutralnością operacyjną.
+
+% ==================== DOŚWIADCZENIE ZAWODOWE ====================
+\section{Doświadczenie Zawodowe}
+
+\textbf{Niezależny Konsultant ds. Bezpieczeństwa i Audytu Terenowego} \hfill \textbf{1200 -- obecnie} \\
+\textit{Gildia Wiedźmińska / Działalność Główna (Wiedźmin na szlaku)}
+\begin{itemize}
+    \item Przeprowadzanie audytów środowiskowych i neutralizacja taktyczna niebezpiecznych obiektów organicznych (np. strzygi, gryfy, utopce) na terenie Redanii, Temerii i Nilfgaardu.
+    \item Opracowanie i wdrażanie autorskich procedur BHP (Bezpieczeństwo i Higiena Potworobójstwa) z uwzględnieniem toksykologii i preparatów alchemicznych.
+    \item Prowadzenie skomplikowanych negocjacji i mediacji w sprawach międzyludzkich oraz nieludzkich z zachowaniem najwyższych standardów etyki zawodowej.
+\end{itemize}
+
+\vspace{2pt}
+
+\textbf{Główny Doradca ds. Taktycznych i Ochrony Osobistej} \hfill \textbf{1268 -- 1270} \\
+\textit{Królewska Straż w Wyzimie (Na zlecenie Króla Foltesta)}
+\begin{itemize}
+    \item Bezpośrednia ochrona głowy państwa przed skrytobójcami i zagrożeniami asymetrycznymi.
+    \item Zdjęcie i odczynienie krytycznych klątw (np. przypadek księżniczki Addy) bez strat w osobach postronnych.
+    \item Dowodzenie operacjami taktycznymi niskiego stopnia wykrywalności w terenie zurbanizowanym.
+\end{itemize}
+
+\vspace{2pt}
+
+\textbf{Kierownik Operacji Poszukiwawczo-Ratowniczej (SAR)} \hfill \textbf{1272} \\
+\textit{Międzynarodowa Misja Specjalna: Poszukiwanie Ciri}
+\begin{itemize}
+    \item Zaplanowanie i przeprowadzenie transgranicznej operacji poszukiwawczo-ratowniczej w warunkach bezpośredniego starcia z wrogą siłą wyższą (Dziki Gon).
+    \item Koordynacja działań zespołu wielospecjalistycznego (alchemicy, czarodziejki, lokalne bojówki).
+\end{itemize}
+
+% ==================== WYKSZTAŁCENIE I CERTYFIKATY ====================
+\section{Wykształcenie i Kwalifikacje}
+
+\textbf{Tytuł Mistrzowski -- Ekspert Analizy Zagrożeń i Walki Taktycznej} \hfill \textbf{1180 -- 1195} \\
+\textit{Szkoła Wilka, Siedliszcze Kaer Morhen}
+\begin{itemize}
+    \item Specjalizacja: Szermierka dwuręczna, adaptacja organizmów do środowiska ekstremalnego, potworoznawstwo.
+\end{itemize}
+
+\vspace{2pt}
+
+\textbf{Certyfikaty i Uprawnienia:}
+\begin{itemize}
+    \item Licencja na obsługę uzbrojenia białego (miecz stalowy, miecz srebrny)
+    \item Certyfikat Zaawansowanej Alchemii Stosowanej (warzenie eliksirów, olejów i petard)
+    \item Certyfikacja w zakresie Znaków Magicznych: \textbf{Aard} (fala uderzeniowa), \textbf{Quen} (tarcza), \textbf{Axii} (perswazja/sugestia), \textbf{Igni} (kontrola termiczna), \textbf{Yrden} (pułapki)
+\end{itemize}
+
+% ==================== UMIEJĘTNOŚCI ====================
+\section{Umiejętności}
+
+\begin{tabular}{@{}p{3.6cm} p{14.5cm}@{}}
+    \textbf{Twarde / Terenowe:} & Tropienie, detekcja śladów biologicznych, alchemia taktyczna, pierwsza pomoc (reanimacja i szycie ran), sprawność fizyczna (poziom nadludzki). \\
+    \textbf{Miękkie / Zarządcze:} & Chłodny profesjonalizm, odporność na presję i manipulacje, analiza ryzyka w czasie rzeczywistym, dyplomacja kryzysowa. \\
+    \textbf{Języki obce:} & Mowa Wspólna (Ojczysty -- C2), Starsza Mowa / Hen Llinge (Biegły -- C1).
+\end{tabular}
+
+% ==================== Dodatkowe Osiągnięcia ====================
+\section{Osiągnięcia i Działalność Dodatkowa}
+\begin{itemize}
+    \item Właściciel i zarządca nieruchomości winnej \textit{Corvo Bianco} w Toussaint (zarządzanie zasobami i rolnictwem).
+    \item Wielokrotny zwycięzca turniejów szermierczych oraz mistrz gry w Gwinta (frakcja Królestwa Północy).
+\end{itemize}
+
+% ==================== KLAUZULA RODO ====================
+\vfill
+\begin{center}
+    \tiny \color{textgray}
+    Wyrażam zgodę na przetwarzanie moich danych osobowych zawartych w niniejszym CV na potrzeby rekrutacji zgodnie z przepisami prawa.
+\end{center}
+
+\end{document}
