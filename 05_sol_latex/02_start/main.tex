@@ -1,0 +1,126 @@
+
+
+
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage[normalem]{ulem}
+
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{array}
+
+\title{Dokument w Latex}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Dokument w Latex}
+
+\subsection{Podsekcja 1}
+
+To jest krótki tekst w pierwszej podsekcji.
+\textbf{tekst pogrubiony},
+\textit{tekst pochylony}
+oraz
+\sout{tekst przekreślony}.
+
+\subsection{Podsekcja 2}
+
+To jest kolejny krótki tekst w drugiej podsekcji.
+
+
+\subsubsection{Lista punktowana}
+
+\begin{itemize}
+    \item Pierwszy element
+    \item Drugi element
+    \item Trzeci element
+\end{itemize}
+
+\subsubsection{Lista numerowana}
+
+\begin{enumerate}
+    \item Pierwszy krok
+    \item Drugi krok
+    \item Trzeci krok
+\end{enumerate}
+
+\subsubsection{Checklista}
+
+\begin{itemize}
+    \item[$\square$] Utworzyć dokument Markdown
+    \item[$\square$] Sprawdzić formatowanie
+    \item[$\square$] Uzupełnić własną treść
+\end{itemize}
+
+\subsubsection{Tabela}
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Element} & \textbf{Opis} & \textbf{Status} \\
+\hline
+Markdown & Formatowanie tekstu & Gotowe \\
+\hline
+Python & Przykładowy kod & Gotowe \\
+\hline
+Matematyka & Wzory LaTeX & Gotowe \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Link}
+
+\href{http://colab.research.google.com}{Google Colab}
+
+\subsubsection{Kod Pythona}
+
+\begin{lstlisting}[language=Python]
+x = 5
+y = 3
+print(x + y)
+\end{lstlisting}
+
+\subsubsection{Wzory matematyczne w tekście}
+
+Przykładowe wzory to:
+$a^2+b^2=c^2$,
+$E=mc^2$
+oraz
+$P=\pi r^2$.
+
+\subsubsection{Wzory matematyczne jako osobne bloki}
+
+\[
+a^2+b^2=c^2
+\]
+
+\[
+E=mc^2
+\]
+
+\[
+P=\pi r^2
+\]
+
+\subsubsection{Wykres}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{wykres(1).png}
+    \caption{Przykładowy wykres}
+\end{figure}
+
+\end{document}
