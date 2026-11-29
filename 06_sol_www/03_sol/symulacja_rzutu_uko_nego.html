@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symulacja Rzutu Ukośnego — Interaktywne Laboratorium Fizyczne</title>
+  <style>
+    /* Zmienne motywów i podstawowa typografia */
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0f172a;
+      --bg-input: #334155;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-primary-hover: #2563eb;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --accent-purple: #a855f7;
+      --canvas-bg: #0b1120;
+      --canvas-grid: rgba(148, 163, 184, 0.14);
+      --canvas-axis: rgba(248, 250, 252, 0.45);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    body.light-theme {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-input: #e2e8f0;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --canvas-bg: #ffffff;
+      --canvas-grid: rgba(15, 23, 42, 0.09);
+      --canvas-axis: rgba(15, 23, 42, 0.55);
+      --shadow-md: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Nagłówek aplikacji */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-badge {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .theme-toggle-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-primary);
+    }
+
+    /* Główny układ dwukolumnowy (na mobile: płótno na górze, sterowanie na dole) */
+    .main-container {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      flex: 1;
+      max-width: 1700px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .visual-column {
+        order: -1;
+      }
+    }
+
+    /* Kolumna lewa: Sterowanie i Telemetria */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Przyciski sterujące */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-primary.paused-state {
+      background-color: var(--accent-warning);
+      color: #0f172a;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-danger-outline {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .btn-danger-outline:hover {
+      border-color: var(--accent-danger);
+      color: var(--accent-danger);
+    }
+
+    /* Suwaki */
+    .slider-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    .slider-label {
+      font-weight: 500;
+    }
+
+    .slider-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      color: var(--accent-primary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    /* Presety planet */
+    .planet-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.55rem;
+    }
+
+    .preset-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.25rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    .preset-btn.active {
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Checkboxy warstw i wektorów */
+    .checkbox-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      user-select: none;
+      padding: 0.2rem 0;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .vector-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Kolumna prawa: Płótno Canvas + Telemetria + Wzory */
+    .visual-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-wrapper {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .canvas-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+    }
+
+    .status-dot.running {
+      background-color: var(--accent-success);
+      box-shadow: 0 0 8px var(--accent-success);
+    }
+
+    .status-dot.finished {
+      background-color: var(--accent-warning);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background-color: var(--canvas-bg);
+    }
+
+    @media (max-width: 640px) {
+      .canvas-container {
+        height: 330px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Legenda na płótnie */
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 0.2rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Panel telemetryczny */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 480px) {
+      .metrics-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.75rem;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-box.highlight-max .metric-value {
+      color: var(--accent-purple);
+    }
+
+    .metric-box.highlight-range .metric-value {
+      color: var(--accent-success);
+    }
+
+    .metric-box.highlight-time .metric-value {
+      color: var(--accent-warning);
+    }
+
+    /* Wzory fizyczne */
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .formula-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .formula-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .formula-math {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nagłówek -->
+  <header>
+    <div class="header-title">
+      <span class="header-badge">Fizyka • Kinematyka</span>
+      <div>
+        <h1>Symulacja Rzutu Ukośnego</h1>
+        <p class="subtitle">Analiza ruchu w jednorodnym polu grawitacyjnym (bez oporów powietrza)</p>
+      </div>
+    </div>
+    <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Przełącz motyw kolorystyczny">
+      <span id="themeIcon">☀️</span>
+      <span id="themeText">Jasny motyw</span>
+    </button>
+  </header>
+
+  <!-- Główny obszar roboczy -->
+  <main class="main-container">
+
+    <!-- LEWA KOLUMNA: Sterowanie, Suwaki, Wektory -->
+    <aside class="controls-column">
+
+      <!-- Przyciski symulacji -->
+      <section class="panel-card">
+        <div class="panel-section-title">
+          <span>Sterowanie symulacją</span>
+        </div>
+        <div class="action-buttons">
+          <button id="startPauseBtn" class="btn btn-primary" type="button">
+            ▶ Start
+          </button>
+          <button id="resetBtn" class="btn btn-secondary" type="button">
+            ↺ Reset
+          </button>
+          <button id="clearTrailsBtn" class="btn btn-danger-outline" type="button" title="Usuń zapisane ślady poprzednich rzutów">
+            ✕ Ślady
+          </button>
+        </div>
+      </section>
+
+      <!-- Parametry początkowe (4 suwaki) -->
+      <section class="panel-card">
+        <div class="panel-section-title">
+          <span>Parametry początkowe</span>
+        </div>
+
+        <!-- Suwak 1: Prędkość początkowa -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="v0Slider" class="slider-label">Prędkość początkowa (v₀)</label>
+            <span id="v0Value" class="slider-value">35.0 m/s</span>
+          </div>
+          <input id="v0Slider" type="range" min="5" max="100" step="0.5" value="35" />
+        </div>
+
+        <!-- Suwak 2: Kąt wyrzutu -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="angleSlider" class="slider-label">Kąt wyrzutu (α)</label>
+            <span id="angleValue" class="slider-value">45°</span>
+          </div>
+          <input id="angleSlider" type="range" min="0" max="90" step="1" value="45" />
+        </div>
+
+        <!-- Suwak 3: Wysokość początkowa -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="h0Slider" class="slider-label">Wysokość początkowa (h₀)</label>
+            <span id="h0Value" class="slider-value">0.0 m</span>
+          </div>
+          <input id="h0Slider" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+
+        <!-- Suwak 4: Przyspieszenie grawitacyjne -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="gSlider" class="slider-label">Grawitacja (g)</label>
+            <span id="gValue" class="slider-value">9.81 m/s²</span>
+          </div>
+          <input id="gSlider" type="range" min="1.62" max="24.79" step="0.01" value="9.81" />
+          <div class="planet-presets">
+            <button type="button" class="preset-btn" data-g="1.62">Księżyc</button>
+            <button type="button" class="preset-btn" data-g="3.72">Mars</button>
+            <button type="button" class="preset-btn active" data-g="9.81">Ziemia</button>
+            <button type="button" class="preset-btn" data-g="24.79">Jowisz</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Opcje wizualizacji wektorów i siatki -->
+      <section class="panel-card">
+        <div class="panel-section-title">
+          <span>Wektory i warstwy wykresu</span>
+        </div>
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" id="showVecV" checked />
+            <span class="vector-dot" style="background-color: #10b981;"></span>
+            <span>Wektor prędkości wypadkowej (<strong>v</strong>)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showVecComponents" checked />
+            <span class="vector-dot" style="background-color: #38bdf8;"></span>
+            <span>Składowe prędkości (<strong>vₓ</strong>, <strong>vᵧ</strong>)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showVecG" checked />
+            <span class="vector-dot" style="background-color: #ef4444;"></span>
+            <span>Wektor przyspieszenia (<strong>a = g</strong>)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showPreviousTrails" checked />
+            <span class="vector-dot" style="background-color: #94a3b8;"></span>
+            <span>Poprzednie trajektorie (porównanie)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="showGrid" checked />
+            <span class="vector-dot" style="background-color: #64748b;"></span>
+            <span>Siatka współrzędnych i podziałka [m]</span>
+          </label>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- PRAWA KOLUMNA: Płótno Canvas, Telemetria, Wzory -->
+    <section class="visual-column">
+
+      <!-- Wizualizacja Canvas -->
+      <div class="canvas-wrapper">
+        <div class="canvas-topbar">
+          <div class="status-badge">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">Gotowy do startu (podgląd toru)</span>
+          </div>
+          <span id="scaleInfo">Skala dynamiczna: dopasowana do zasięgu i wysokości</span>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <div class="canvas-legend">
+          <div class="legend-item">
+            <span class="vector-dot" style="background-color: #10b981;"></span>
+            <span>Prędkość v [m/s]</span>
+          </div>
+          <div class="legend-item">
+            <span class="vector-dot" style="background-color: #38bdf8;"></span>
+            <span>Składowe vₓ, vᵧ</span>
+          </div>
+          <div class="legend-item">
+            <span class="vector-dot" style="background-color: #ef4444;"></span>
+            <span>Przyspieszenie g [m/s²]</span>
+          </div>
+          <div class="legend-item">
+            <span class="vector-dot" style="background-color: #a855f7;"></span>
+            <span>Punkt H_max</span>
+          </div>
+          <div class="legend-item">
+            <span class="vector-dot" style="background-color: #f59e0b;"></span>
+            <span>Punkt upadku (Z)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel telemetryczny -->
+      <div class="telemetry-grid">
+        <!-- Wartości chwilowe -->
+        <div class="panel-card">
+          <div class="panel-section-title">
+            <span>Telemetria chwilowa (w czasie ruchu)</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-label">Czas lotu (t)</div>
+              <div class="metric-value" id="liveT">0.00 s</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Położenie (x)</div>
+              <div class="metric-value" id="liveX">0.00 m</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Wysokość (y)</div>
+              <div class="metric-value" id="liveY">0.00 m</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Prędkość całk. (v)</div>
+              <div class="metric-value" id="liveV">35.00 m/s</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Składowa pozioma (vₓ)</div>
+              <div class="metric-value" id="liveVx">24.75 m/s</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Składowa pionowa (vᵧ)</div>
+              <div class="metric-value" id="liveVy">24.75 m/s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Podsumowanie teoretyczne -->
+        <div class="panel-card">
+          <div class="panel-section-title">
+            <span>Parametry teoretyczne rzutu</span>
+          </div>
+          <div class="metrics-row" style="grid-template-columns: 1fr;">
+            <div class="metric-box highlight-max" style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="metric-label" style="margin:0;">Maksymalna wysokość (H_max)</span>
+              <span class="metric-value" id="theoHmax">31.22 m</span>
+            </div>
+            <div class="metric-box highlight-range" style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="metric-label" style="margin:0;">Zasięg rzutu (Z)</span>
+              <span class="metric-value" id="theoRange">124.87 m</span>
+            </div>
+            <div class="metric-box highlight-time" style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="metric-label" style="margin:0;">Całkowity czas lotu (t_c)</span>
+              <span class="metric-value" id="theoTime">5.05 s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wzory fizyczne -->
+      <div class="panel-card">
+        <div class="panel-section-title">
+          <span>Równania kinematyki użyte w symulacji</span>
+        </div>
+        <div class="formulas-grid">
+          <div class="formula-card">
+            <div class="formula-title">Współrzędne położenia</div>
+            <div class="formula-math">x(t) = v₀·cos(α)·t<br>y(t) = h₀ + v₀·sin(α)·t − ½·g·t²</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">Składowe prędkości</div>
+            <div class="formula-math">vₓ(t) = v₀·cos(α)<br>vᵧ(t) = v₀·sin(α) − g·t</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">Wysokość maksymalna</div>
+            <div class="formula-math">H_max = h₀ + (v₀·sin(α))² / (2·g)</div>
+          </div>
+          <div class="formula-card">
+            <div class="formula-title">Czas lotu i zasięg</div>
+            <div class="formula-math">t_c = [v₀·sin(α) + √((v₀·sin(α))² + 2·g·h₀)] / g<br>Z = v₀·cos(α)·t_c</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Symulator Rzutu Ukośnego
+     * Samodzielny skrypt realizujący obliczenia kinematyczne, dynamiczne skalowanie
+     * układu współrzędnych na HTML5 Canvas oraz rysowanie wektorów fizycznych.
+     */
+    (function () {
+      // Referencje do elementów DOM
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvasContainer');
+
+      // Kontrolki parametrów
+      const v0Slider = document.getElementById('v0Slider');
+      const angleSlider = document.getElementById('angleSlider');
+      const h0Slider = document.getElementById('h0Slider');
+      const gSlider = document.getElementById('gSlider');
+
+      const v0ValueEl = document.getElementById('v0Value');
+      const angleValueEl = document.getElementById('angleValue');
+      const h0ValueEl = document.getElementById('h0Value');
+      const gValueEl = document.getElementById('gValue');
+
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      // Przyciski sterujące
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const clearTrailsBtn = document.getElementById('clearTrailsBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+      // Checkboxy wektorów i siatki
+      const showVecV = document.getElementById('showVecV');
+      const showVecComponents = document.getElementById('showVecComponents');
+      const showVecG = document.getElementById('showVecG');
+      const showPreviousTrails = document.getElementById('showPreviousTrails');
+      const showGrid = document.getElementById('showGrid');
+
+      // Elementy statusu i telemetrii
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const liveT = document.getElementById('liveT');
+      const liveX = document.getElementById('liveX');
+      const liveY = document.getElementById('liveY');
+      const liveV = document.getElementById('liveV');
+      const liveVx = document.getElementById('liveVx');
+      const liveVy = document.getElementById('liveVy');
+
+      const theoHmax = document.getElementById('theoHmax');
+      const theoRange = document.getElementById('theoRange');
+      const theoTime = document.getElementById('theoTime');
+
+      // Stan symulacji
+      const state = {
+        v0: parseFloat(v0Slider.value),
+        angleDeg: parseFloat(angleSlider.value),
+        h0: parseFloat(h0Slider.value),
+        g: parseFloat(gSlider.value),
+        t: 0,
+        isRunning: false,
+        isFinished: false,
+        lastTimestamp: null,
+        currentTrail: [], // Punkty bieżącego lotu [{x, y}]
+        savedTrails: [],  // Poprzednie trajektorie [{points: [], color: string, label: string}]
+        isLightTheme: false
+      };
+
+      // Kolory dla historycznych trajektorii
+      const trailPalette = [
+        'rgba(168, 85, 247, 0.55)',
+        'rgba(245, 158, 11, 0.55)',
+        'rgba(236, 72, 153, 0.55)',
+        'rgba(20, 184, 166, 0.55)',
+        'rgba(99, 102, 241, 0.55)'
+      ];
+
+      /**
+       * Oblicza wielkości teoretyczne dla aktualnych parametrów wejściowych
+       */
+      function calculateTheoretical() {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const v0x = state.v0 * Math.cos(rad);
+        const v0y = state.v0 * Math.sin(rad);
+
+        // Całkowity czas lotu z równania: h0 + v0y*t - 0.5*g*t^2 = 0
+        const discriminant = v0y * v0y + 2 * state.g * state.h0;
+        const totalTime = (v0y + Math.sqrt(Math.max(0, discriminant))) / state.g;
+
+        // Zasięg rzutu
+        const range = v0x * totalTime;
+
+        // Czas osiągnięcia maksymalnej wysokości i wartość H_max
+        const tPeak = v0y / state.g;
+        const hMax = state.h0 + (v0y * v0y) / (2 * state.g);
+        const xPeak = v0x * tPeak;
+
+        return {
+          rad,
+          v0x,
+          v0y,
+          totalTime,
+          range,
+          tPeak,
+          hMax,
+          xPeak
+        };
+      }
+
+      /**
+       * Oblicza stan chwilowy (położenie i prędkości) w chwili t
+       */
+      function calculateInstant(t) {
+        const theo = calculateTheoretical();
+        const clampedT = Math.min(Math.max(0, t), theo.totalTime);
+
+        const x = theo.v0x * clampedT;
+        const y = Math.max(0, state.h0 + theo.v0y * clampedT - 0.5 * state.g * clampedT * clampedT);
+        const vx = theo.v0x;
+        const vy = theo.v0y - state.g * clampedT;
+        const v = Math.hypot(vx, vy);
+
+        return { t: clampedT, x, y, vx, vy, v, theo };
+      }
+
+      /**
+       * Aktualizuje wartości na panelu telemetrii i podsumowania
+       */
+      function updateTelemetryUI() {
+        const inst = calculateInstant(state.t);
+        const { theo } = inst;
+
+        liveT.textContent = `${inst.t.toFixed(2)} s`;
+        liveX.textContent = `${inst.x.toFixed(2)} m`;
+        liveY.textContent = `${inst.y.toFixed(2)} m`;
+        liveV.textContent = `${inst.v.toFixed(2)} m/s`;
+        liveVx.textContent = `${inst.vx.toFixed(2)} m/s`;
+        liveVy.textContent = `${inst.vy.toFixed(2)} m/s`;
+
+        theoHmax.textContent = `${theo.hMax.toFixed(2)} m`;
+        theoRange.textContent = `${theo.range.toFixed(2)} m`;
+        theoTime.textContent = `${theo.totalTime.toFixed(2)} s`;
+      }
+
+      /**
+       * Aktualizuje status symulacji i wygląd przycisku Start/Pauza
+       */
+      function updateStatusUI() {
+        statusDot.classList.remove('running', 'finished');
+        startPauseBtn.classList.remove('paused-state');
+
+        if (state.isRunning) {
+          statusDot.classList.add('running');
+          statusText.textContent = 'Symulacja w toku...';
+          startPauseBtn.textContent = '⏸ Pauza';
+          startPauseBtn.classList.add('paused-state');
+        } else if (state.isFinished) {
+          statusDot.classList.add('finished');
+          statusText.textContent = 'Zakończono lot (osiągnięto podłoże)';
+          startPauseBtn.textContent = '↻ Powtórz';
+        } else if (state.t > 0) {
+          statusText.textContent = 'Wstrzymano (pauza)';
+          startPauseBtn.textContent = '▶ Wznów';
+        } else {
+          statusText.textContent = 'Gotowy do startu (podgląd toru)';
+          startPauseBtn.textContent = '▶ Start';
+        }
+      }
+
+      /**
+       * Dopasowuje rozdzielczość Canvas do rozmiaru kontenera z obsługą ekranów Retina/HiDPI
+       */
+      function resizeCanvas() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      /**
+       * Wyznacza ładny krok podziałki siatki (np. 1, 2, 5, 10, 20, 50, 100 m)
+       */
+      function getNiceGridStep(maxVal, targetTicks) {
+        if (maxVal <= 0) return 10;
+        const roughStep = maxVal / targetTicks;
+        const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        const residual = roughStep / mag;
+        let niceResidual = 1;
+        if (residual > 5) niceResidual = 10;
+        else if (residual > 2) niceResidual = 5;
+        else if (residual > 1) niceResidual = 2;
+        return niceResidual * mag;
+      }
+
+      /**
+       * Rysuje strzałkę wektora na płótnie Canvas wraz z grotem i etykietą
+       */
+      function drawVectorArrow(fromX, fromY, toX, toY, color, label, lineWidth = 2.6, dashed = false) {
+        const dx = toX - fromX;
+        const dy = toY - fromY;
+        const length = Math.hypot(dx, dy);
+
+        // Pomijamy rysowanie bardzo krótkich wektorów bliskich zeru
+        if (length < 3) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.min(11, Math.max(6, length * 0.25));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dashed) {
+          ctx.setLineDash([4, 4]);
+        }
+
+        // Linia wektora
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.lineTo(toX, toY);
+        ctx.stroke();
+
+        // Grot strzałki
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(
+          toX - headLen * Math.cos(angle - Math.PI / 6),
+          toY - headLen * Math.sin(angle - Math.PI / 6)
+        );
+        ctx.lineTo(
+          toX - headLen * Math.cos(angle + Math.PI / 6),
+          toY - headLen * Math.sin(angle + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Etykieta tekstowa wektora
+        if (label) {
+          ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          const offsetX = Math.cos(angle) * 10 + (Math.sin(angle) >= 0 ? 6 : -6);
+          const offsetY = Math.sin(angle) * 10 + (Math.cos(angle) >= 0 ? -6 : 12);
+          ctx.fillText(label, toX + offsetX, toY + offsetY);
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Główna funkcja renderująca całą scenę na HTML5 Canvas
+       */
+      function render() {
+        const width = canvasContainer.clientWidth;
+        const height = canvasContainer.clientHeight;
+        if (width <= 0 || height <= 0) return;
+
+        const inst = calculateInstant(state.t);
+        const { theo } = inst;
+
+        // Wyznaczenie maksymalnego zakresu świata (uwzględniając bieżący rzut oraz zapisane trajektorie)
+        let worldMaxX = Math.max(20, theo.range * 1.15);
+        let worldMaxY = Math.max(15, theo.hMax * 1.22);
+
+        if (showPreviousTrails.checked && state.savedTrails.length > 0) {
+          state.savedTrails.forEach((trail) => {
+            if (trail.maxX * 1.12 > worldMaxX) worldMaxX = trail.maxX * 1.12;
+            if (trail.maxY * 1.18 > worldMaxY) worldMaxY = trail.maxY * 1.18;
+          });
+        }
+
+        // Marginesy obszaru wykresu
+        const padLeft = 56;
+        const padRight = 32;
+        const padTop = 32;
+        const padBottom = 42;
+
+        const plotW = Math.max(50, width - padLeft - padRight);
+        const plotH = Math.max(50, height - padTop - padBottom);
+
+        // Jednolita skala (piksele na metr) zapewniająca zachowanie prawdziwych kątów geometrycznych
+        const scaleX = plotW / worldMaxX;
+        const scaleY = plotH / worldMaxY;
+        const scale = Math.min(scaleX, scaleY);
+
+        // Przeliczanie współrzędnych fizycznych (metry) na piksele Canvas
+        const toCanvasX = (x) => padLeft + x * scale;
+        const toCanvasY = (y) => height - padBottom - y * scale;
+
+        const originX = toCanvasX(0);
+        const originY = toCanvasY(0);
+
+        // Czyszczenie tła
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Rysowanie siatki i osi współrzędnych
+        const visibleMaxX = plotW / scale;
+        const visibleMaxY = plotH / scale;
+        const step = getNiceGridStep(Math.max(visibleMaxX, visibleMaxY), 8);
+
+        ctx.save();
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = state.isLightTheme ? '#475569' : '#94a3b8';
+
+        if (showGrid.checked) {
+          ctx.strokeStyle = state.isLightTheme
+            ? 'rgba(15, 23, 42, 0.08)'
+            : 'rgba(148, 163, 184, 0.13)';
+          ctx.lineWidth = 1;
+
+          // Pionowe linie siatki (oś X)
+          for (let gx = step; gx <= visibleMaxX; gx += step) {
+            const px = toCanvasX(gx);
+            ctx.beginPath();
+            ctx.moveTo(px, padTop);
+            ctx.lineTo(px, originY);
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`${Math.round(gx * 10) / 10} m`, px, originY + 6);
+          }
+
+          // Poziome linie siatki (oś Y)
+          for (let gy = step; gy <= visibleMaxY; gy += step) {
+            const py = toCanvasY(gy);
+            ctx.beginPath();
+            ctx.moveTo(originX, py);
+            ctx.lineTo(width - padRight, py);
+            ctx.stroke();
+
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${Math.round(gy * 10) / 10} m`, originX - 8, py);
+          }
+        }
+
+        // Główne osie X (podłoże) i Y (wysokość)
+        ctx.strokeStyle = state.isLightTheme
+          ? 'rgba(15, 23, 42, 0.5)'
+          : 'rgba(248, 250, 252, 0.45)';
+        ctx.lineWidth = 1.8;
+
+        // Oś Y
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop - 6);
+        ctx.lineTo(originX, originY);
+        ctx.stroke();
+
+        // Oś X (ziemia)
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(width - padRight + 8, originY);
+        ctx.stroke();
+
+        // Etykiety osi
+        ctx.fillStyle = state.isLightTheme ? '#0f172a' : '#e2e8f0';
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('0', originX - 8, originY + 12);
+        ctx.fillText('y [m]', originX - 8, padTop - 12);
+        ctx.textAlign = 'left';
+        ctx.fillText('x [m]', width - padRight - 18, originY + 18);
+        ctx.restore();
+
+        // 2. Rysowanie zapisanych poprzednich trajektorii ("duchów")
+        if (showPreviousTrails.checked && state.savedTrails.length > 0) {
+          state.savedTrails.forEach((trail) => {
+            if (trail.points.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = trail.color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            trail.points.forEach((pt, idx) => {
+              const cx = toCanvasX(pt.x);
+              const cy = toCanvasY(pt.y);
+              if (idx === 0) ctx.moveTo(cx, cy);
+              else ctx.lineTo(cx, cy);
+            });
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // 3. Rysowanie podglądu teoretycznej trajektorii (linia przerywana)
+        ctx.save();
+        ctx.strokeStyle = state.isLightTheme
+          ? 'rgba(59, 130, 246, 0.45)'
+          : 'rgba(96, 165, 250, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        const previewSteps = 90;
+        for (let i = 0; i <= previewSteps; i++) {
+          const sampleT = (theo.totalTime * i) / previewSteps;
+          const sx = theo.v0x * sampleT;
+          const sy = Math.max(0, state.h0 + theo.v0y * sampleT - 0.5 * state.g * sampleT * sampleT);
+          const cx = toCanvasX(sx);
+          const cy = toCanvasY(sy);
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Rysowanie platformy startowej dla h0 > 0
+        if (state.h0 > 0) {
+          const startY = toCanvasY(state.h0);
+          ctx.save();
+          ctx.fillStyle = state.isLightTheme ? '#94a3b8' : '#475569';
+          ctx.fillRect(originX - 14, startY, 14, originY - startY);
+          ctx.strokeStyle = state.isLightTheme ? '#475569' : '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(originX - 14, startY, 14, originY - startY);
+          ctx.restore();
+        }
+
+        // 5. Wyróżnienie punktu maksymalnej wysokości (H_max) i zasięgu (Z)
+        const peakCanvasX = toCanvasX(theo.xPeak);
+        const peakCanvasY = toCanvasY(theo.hMax);
+        const rangeCanvasX = toCanvasX(theo.range);
+        const rangeCanvasY = originY;
+
+        // Punkt H_max (jeśli kąt > 0)
+        if (state.angleDeg > 0 && theo.hMax > state.h0) {
+          ctx.save();
+          // Pionowa linia pomocnicza do H_max
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(peakCanvasX, peakCanvasY);
+          ctx.lineTo(peakCanvasX, originY);
+          ctx.stroke();
+
+          // Kropka H_max
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(peakCanvasX, peakCanvasY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = 'bold 11px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`H_max (${theo.hMax.toFixed(1)}m)`, peakCanvasX, peakCanvasY - 10);
+          ctx.restore();
+        }
+
+        // Punkt upadku (Zasięg Z)
+        ctx.save();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(rangeCanvasX, rangeCanvasY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Z (${theo.range.toFixed(1)}m)`, rangeCanvasX, rangeCanvasY - 10);
+        ctx.restore();
+
+        // 6. Rysowanie przebytej ścieżki w bieżącym locie (ciągła linia)
+        if (state.currentTrail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#3b82f6';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          state.currentTrail.forEach((pt, idx) => {
+            const cx = toCanvasX(pt.x);
+            const cy = toCanvasY(pt.y);
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. Pozycja pocisku i wektory fizyczne
+        const ballX = toCanvasX(inst.x);
+        const ballY = toCanvasY(inst.y);
+
+        // Współczynnik skalowania długości strzałek wektorów (w pikselach)
+        const maxRefSpeed = Math.max(state.v0, 45);
+        const vecScale = 75 / maxRefSpeed; // maksymalna prędkość początkowa daje ok. 75px strzałkę
+
+        const vxEndX = ballX + inst.vx * vecScale;
+        const vyEndY = ballY - inst.vy * vecScale; // minus bo oś Y na canvas rośnie w dół
+
+        // Składowe wektora prędkości vx i vy oraz prostokąt rzutowania
+        if (showVecComponents.checked) {
+          // Cienkie linie rzutujące tworzące prostokąt wektorów
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(vxEndX, ballY);
+          ctx.lineTo(vxEndX, vyEndY);
+          ctx.lineTo(ballX, vyEndY);
+          ctx.stroke();
+          ctx.restore();
+
+          // Strzałka składowej poziomej vx
+          drawVectorArrow(ballX, ballY, vxEndX, ballY, '#38bdf8', 'vₓ', 2);
+
+          // Strzałka składowej pionowej vy
+          drawVectorArrow(ballX, ballY, ballX, vyEndY, '#38bdf8', 'vᵧ', 2);
+        }
+
+        // Wektor prędkości wypadkowej v
+        if (showVecV.checked) {
+          drawVectorArrow(ballX, ballY, vxEndX, vyEndY, '#10b981', 'v', 3);
+        }
+
+        // Wektor przyspieszenia grawitacyjnego a = g (zawsze skierowany pionowo w dół)
+        if (showVecG.checked) {
+          // Długość proporcjonalna do g (dla Ziemi 9.81 m/s² -> ok. 42 px)
+          const gLen = Math.min(85, Math.max(24, state.g * 4.2));
+          drawVectorArrow(ballX, ballY, ballX, ballY + gLen, '#ef4444', 'g', 2.6);
+        }
+
+        // 8. Rysowanie samego pocisku / piłki
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(ballX - 2.5, ballY - 2.5, 1, ballX, ballY, 8);
+        grad.addColorStop(0, '#93c5fd');
+        grad.addColorStop(0.5, '#3b82f6');
+        grad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /**
+       * Główna pętla animacji requestAnimationFrame
+       */
+      function animationLoop(timestamp) {
+        if (!state.isRunning) return;
+
+        if (state.lastTimestamp === null) {
+          state.lastTimestamp = timestamp;
+        }
+
+        // Przyrost czasu w sekundach (ograniczony do 0.05s aby uniknąć skoków po zmianie karty)
+        const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+        state.lastTimestamp = timestamp;
+
+        const theo = calculateTheoretical();
+        state.t += dt;
+
+        if (state.t >= theo.totalTime) {
+          state.t = theo.totalTime;
+          state.isRunning = false;
+          state.isFinished = true;
+
+          const finalInst = calculateInstant(state.t);
+          state.currentTrail.push({ x: finalInst.x, y: finalInst.y });
+
+          // Zapisanie ukończonego toru do historii porównawczej
+          saveCurrentTrailToHistory(theo);
+          updateStatusUI();
+        } else {
+          const inst = calculateInstant(state.t);
+          state.currentTrail.push({ x: inst.x, y: inst.y });
+        }
+
+        updateTelemetryUI();
+        render();
+
+        if (state.isRunning) {
+          requestAnimationFrame(animationLoop);
+        }
+      }
+
+      /**
+       * Zapisuje ukończoną trajektorię do tablicy historii (maksymalnie 6 ostatnich śladów)
+       */
+      function saveCurrentTrailToHistory(theo) {
+        if (state.currentTrail.length < 2) return;
+        const color = trailPalette[state.savedTrails.length % trailPalette.length];
+        state.savedTrails.push({
+          points: [...state.currentTrail],
+          color,
+          maxX: theo.range,
+          maxY: theo.hMax
+        });
+        if (state.savedTrails.length > 6) {
+          state.savedTrails.shift();
+        }
+      }
+
+      /**
+       * Resetuje stan bieżącego rzutu do chwili t = 0
+       */
+      function resetSimulation() {
+        state.isRunning = false;
+        state.isFinished = false;
+        state.t = 0;
+        state.lastTimestamp = null;
+        const initInst = calculateInstant(0);
+        state.currentTrail = [{ x: initInst.x, y: initInst.y }];
+        updateTelemetryUI();
+        updateStatusUI();
+        render();
+      }
+
+      /**
+       * Obsługa zmiany suwaków parametrów początkowych
+       */
+      function handleParameterChange() {
+        state.v0 = parseFloat(v0Slider.value);
+        state.angleDeg = parseFloat(angleSlider.value);
+        state.h0 = parseFloat(h0Slider.value);
+        state.g = parseFloat(gSlider.value);
+
+        v0ValueEl.textContent = `${state.v0.toFixed(1)} m/s`;
+        angleValueEl.textContent = `${state.angleDeg.toFixed(0)}°`;
+        h0ValueEl.textContent = `${state.h0.toFixed(1)} m`;
+        gValueEl.textContent = `${state.g.toFixed(2)} m/s²`;
+
+        // Podświetlenie aktywnego presetu planety
+        presetBtns.forEach((btn) => {
+          const presetG = parseFloat(btn.dataset.g);
+          btn.classList.toggle('active', Math.abs(presetG - state.g) < 0.02);
+        });
+
+        // Zmiana parametru resetuje bieżący lot do t=0 i pokazuje zaktualizowany podgląd toru
+        resetSimulation();
+      }
+
+      // Nasłuchiwanie zdarzeń suwaków
+      v0Slider.addEventListener('input', handleParameterChange);
+      angleSlider.addEventListener('input', handleParameterChange);
+      h0Slider.addEventListener('input', handleParameterChange);
+      gSlider.addEventListener('input', handleParameterChange);
+
+      // Presety grawitacji planet
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gSlider.value = btn.dataset.g;
+          handleParameterChange();
+        });
+      });
+
+      // Przycisk Start / Pauza / Powtórz
+      startPauseBtn.addEventListener('click', () => {
+        if (state.isRunning) {
+          // Wstrzymanie
+          state.isRunning = false;
+          state.lastTimestamp = null;
+          updateStatusUI();
+        } else {
+          // Jeśli lot się zakończył, startujemy od nowa
+          if (state.isFinished || state.t >= calculateTheoretical().totalTime) {
+            state.t = 0;
+            state.isFinished = false;
+            const initInst = calculateInstant(0);
+            state.currentTrail = [{ x: initInst.x, y: initInst.y }];
+          }
+          state.isRunning = true;
+          state.lastTimestamp = null;
+          updateStatusUI();
+          requestAnimationFrame(animationLoop);
+        }
+      });
+
+      // Przycisk Reset
+      resetBtn.addEventListener('click', resetSimulation);
+
+      // Przycisk czyszczenia historycznych śladów
+      clearTrailsBtn.addEventListener('click', () => {
+        state.savedTrails = [];
+        render();
+      });
+
+      // Przełączniki widoczności warstw i wektorów (natychmiastowe przerysowanie)
+      [showVecV, showVecComponents, showVecG, showPreviousTrails, showGrid].forEach((checkbox) => {
+        checkbox.addEventListener('change', render);
+      });
+
+      // Przełącznik motywu jasny/ciemny
+      themeToggleBtn.addEventListener('click', () => {
+        state.isLightTheme = !state.isLightTheme;
+        document.body.classList.toggle('light-theme', state.isLightTheme);
+        document.getElementById('themeIcon').textContent = state.isLightTheme ? '🌙' : '☀️';
+        document.getElementById('themeText').textContent = state.isLightTheme ? 'Ciemny motyw' : 'Jasny motyw';
+        render();
+      });
+
+      // Reakcja na zmianę rozmiaru okna
+      window.addEventListener('resize', resizeCanvas);
+
+      // Inicjalizacja aplikacji przy starcie
+      resetSimulation();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
