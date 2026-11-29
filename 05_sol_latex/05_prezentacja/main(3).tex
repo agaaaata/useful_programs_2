@@ -1,0 +1,194 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+
+\title[Szczególna Teoria Względności]{Podstawy Szczególnej Teorii Względności}
+\subtitle{Czas, przestrzeń i równoważność masy oraz energii}
+\author[Jan Kowalski]{Jan Kowalski}
+\institute[Uniwersytet]{Instytut Fizyki Teoretycznej}
+\date{\today}
+
+\begin{document}
+
+% Slajd 1: Tytułowy
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slajd 2: Spis treści
+\begin{frame}{Plan Prezentacji}
+    \tableofcontents
+\end{frame}
+
+% Slajd 3: Postulaty
+\section{Postulaty Einsteina}
+\begin{frame}{Dwa Postulaty Szczególnej Teorii Względności}
+    \begin{block}{I Postulat: Zasada Względności}
+        Prawa fizyki są jednakowe we wszystkich inercjalnych układach odniesienia. Żadne doświadczenie fizyczne przeprowadzone wewnątrz układu nie pozwala stwierdzić, czy układ ten spoczywa, czy porusza się ruchem jednostajnym prostoliniowym.
+    \end{block}
+
+    \vspace{0.3cm}
+    
+    \begin{alertblock}{II Postulat: Niezmienność Prędkości Światła}
+        Prędkość światła w próżni $c$ ma taką samą wartość we wszystkich inercjalnych układach odniesienia:
+        \[
+            c \approx 299\,792\,458\ \text{m/s}
+        \]
+    \end{alertblock}
+\end{frame}
+
+% Slajd 4: Transformacja Lorentza + Wykres wektorowy
+\section{Kinematyka Relatywistyczna}
+\begin{frame}[fragile]{Transformacja Lorentza}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Równania Transformacji}
+                Przejście z układu $S$ do $S'$:
+                \begin{itemize}
+                    \item $x' = \gamma (x - vt)$
+                    \item $y' = y$
+                    \item $z' = z$
+                    \item $t' = \gamma \left(t - \frac{vx}{c^2}\right)$
+                \end{itemize}
+            \end{block}
+            
+            \begin{exampleblock}{Czynnik Lorentza}
+                \[
+                    \gamma = \frac{1}{\sqrt{1 - \frac{v^2}{c^2}}}
+                \]
+            \end{exampleblock}
+        \end{column}
+        
+        \begin{column}{0.51\textwidth}
+            \begin{figure}
+                \centering
+                \begin{tikzpicture}
+                    \begin{axis}[
+                        width=1.05\textwidth,
+                        height=0.60\textheight,
+                        xlabel={Prędkość $v/c$},
+                        ylabel={Czynnik $\gamma$},
+                        xmin=0, xmax=1.05,
+                        ymin=1, ymax=6.5,
+                        grid=major,
+                        grid style={dashed, gray!25},
+                        axis lines=left,
+                        label style={font=\scriptsize},
+                        tick label style={font=\scriptsize}
+                    ]
+                        \addplot[domain=0:0.985, samples=150, color=red!70!black, very thick] {1/sqrt(1 - x^2)};
+                        \draw[dashed, gray!80, thick] (axis cs:1.0, 1.0) -- (axis cs:1.0, 6.5);
+                        \node[anchor=west, font=\scriptsize] at (axis cs:0.1, 4.5) {$\gamma = \frac{1}{\sqrt{1 - v^2/c^2}}$};
+                    \end{axis}
+                \end{tikzpicture}
+                \caption{Zależność czynnika $\gamma$ od prędkości $v/c$.}
+            \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Slajd 5: Dylatacja i Kontrakcja
+\begin{frame}{Dylatacja Czasu i Skrócenie Lorentza}
+    \begin{block}{Dylatacja Czasu}
+        Zegar w ruchu tyka wolniej z punktu widzenia obserwatora:
+        \[
+            \Delta t = \gamma \Delta t_0 = \frac{\Delta t_0}{\sqrt{1 - \frac{v^2}{c^2}}}
+        \]
+    \end{block}
+
+    \begin{block}{Kontrakcja Długości}
+        Obiekty poruszające się ulegają skróceniu w kierunku ruchu:
+        \[
+            L = \frac{L_0}{\gamma} = L_0 \sqrt{1 - \frac{v^2}{c^2}}
+        \]
+    \end{block}
+\end{frame}
+
+% Slajd 6: Czasoprzestrzeń
+\begin{frame}{Struktura Czasoprzestrzeni}
+    \begin{block}{Interwał Czasoprzestrzenny}
+        Niezmiennik transformacji Lorentza między dwoma zdarzeniami:
+        \[
+            (\Delta s)^2 = (c \Delta t)^2 - (\Delta x)^2 - (\Delta y)^2 - (\Delta z)^2 = \text{const}
+        \]
+    \end{block}
+
+    \begin{alertblock}{Typy Interwałów}
+        \begin{itemize}
+            \item $(\Delta s)^2 > 0$: Czasopodobny (możliwy związek przyczynowy)
+            \item $(\Delta s)^2 = 0$: Świetlny (połączenie sygnałem świetlnym)
+            \item $(\Delta s)^2 < 0$: Przestrzeniopodobny (brak związku przyczynowego)
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% Slajd 7: Dynamika Relatywistyczna
+\section{Dynamika i Równoważność Masy-Energii}
+\begin{frame}{Pęd i Energia Relatywistyczna}
+    \begin{enumerate}
+        \item \textbf{Pęd relatywistyczny:}
+        \[
+            \vec{p} = \gamma m \vec{v} = \frac{m \vec{v}}{\sqrt{1 - \frac{v^2}{c^2}}}
+        \]
+
+        \item \textbf{Całkowita energia relatywistyczna:}
+        \[
+            E = \gamma m c^2 = E_k + m c^2
+        \]
+
+        \item \textbf{Energia spoczynkowa ($v=0$):}
+        \[
+            E_0 = m c^2
+        \]
+    \end{enumerate}
+\end{frame}
+
+% Slajd 8: Relacja Energia-Pęd
+\begin{frame}{Relacja Energia--Pęd}
+    \begin{block}{Związek Energii i Pędu}
+        Równanie prawdziwe również dla cząstek bezmasowych ($m=0$, np. fotonów):
+        \[
+            E^2 = (p c)^2 + (m c^2)^2
+        \]
+    \end{block}
+
+    \begin{exampleblock}{Dla fotona ($m=0$):}
+        \[
+            E = p c \implies p = \frac{E}{c} = \frac{h \nu}{c}
+        \]
+    \end{exampleblock}
+\end{frame}
+
+% Slajd 9: Zastosowania
+\section{Weryfikacja i Zastosowania}
+\begin{frame}{Dowody Doświadczalne i Zastosowania}
+    \begin{exampleblock}{Potwierdzenie w Fizyce i Technice}
+        \begin{itemize}
+            \item \textbf{Czas życia mionów:} Miony atmosferyczne docierają do Ziemi dzięki dylatacji czasu.
+            \item \textbf{Akceleratory cząstek (LHC):} Przyspieszanie cząstek wymaga uwzględnienia wzrostu pędu relatywistycznego.
+            \item \textbf{Systemy GPS:} Korekcja czasu w zegarach satelitarnych.
+            \item \textbf{Reakcje jądrowe:} Zamiana masy w energię według wzoru $\Delta E = \Delta m c^2$.
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+% Slajd 10: Zakończenie
+\begin{frame}
+    \centering
+    \Huge \textbf{Dziękuję za uwagę!}
+    
+    \vspace{1cm}
+    
+    \Large Czy są jakieś pytania?
+\end{frame}
+
+\end{document}
