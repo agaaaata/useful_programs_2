@@ -6,4 +6,4 @@ https://agaaaata.github.io/api-/
 
 ## Repozytorium
 
-https://github.com/agaaaata/api
+https://github.com/agaaaata/api-
