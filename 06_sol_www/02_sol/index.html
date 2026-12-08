@@ -3,52 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zadanie 2 - HTML + CSS + obrazy</title>
+    <title>Zadanie 2 - Strona ze stylami i obrazkiem</title>
+    <!-- Podpięcie zewnętrznego arkusza stylów -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
-        <h1>Podstawy kinematyki i fizyki klasycznej</h1>
+    <header>
+        <h1>Moja pierwsza strona internetowa</h1>
+        <p class="subtitle">Wersja rozbudowana o arkusz stylów CSS oraz grafikę</p>
+    </header>
 
-        <p>Kinematyka to dział mechaniki zajmujący się geometrycznym opisem ruchu ciał bez uwzględniania jego przyczyn, takich jak siły czy masa. Podstawowymi wielkościami opisującymi ruch są położenie, prędkość oraz przyspieszenie.</p>
+    <main>
+        <section>
+            <h2>O projekcie</h2>
+            <p>
+                To jest zaktualizowana wersja strony z zadania 1. Wygląd dokumentu 
+                jest teraz kontrolowany przez oddzielny plik <strong>style.css</strong>.
+            </p>
+        </section>
 
-        <img src="images/obrazek.png" alt="Ilustracja przedstawiająca ruch ciała" class="ilustracja">
+        <section class="image-section">
+            <h2>Przykładowa grafika</h2>
+            <!-- Obrazek pobrany z podfolderu images/ -->
+            <img src="images/obrazek.png" alt="Opis niewielkiego obrazka na stronie">
+            <p class="caption">Rys. 1. Obrazek umieszczony w podfolderze <code>images/</code>.</p>
+        </section>
 
-        <p>Jednym z najciekawszych zagadnień kinematyki w polu grawitacyjnym Ziemi jest rzut ukośny, który stanowi złożenie dwóch niezależnych ruchów: jednostajnego prostoliniowego w poziomie oraz jednostajnie zmiennego w pionie.</p>
+        <section>
+            <h2>Wykorzystane elementy</h2>
+            <ul>
+                <li>Semantyczne znaczniki HTML5 (<code>header</code>, <code>main</code>, <code>section</code>, <code>footer</code>)</li>
+                <li>Zewnętrzny plik stylów <code>style.css</code></li>
+                <li>Ścieżka względna do grafiki w folderze <code>images/</code></li>
+            </ul>
+        </section>
+    </main>
 
-        <h2>Najważniejsze rodzaje rzutów:</h2>
-        <ul>
-            <li>Rzut pionowy (w górę lub w dół)</li>
-            <li>Rzut poziomy</li>
-            <li>Rzut ukośny</li>
-        </ul>
-
-        <h2>Porównanie wybranych parametrów ruchu</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Kierunek ruchu</th>
-                    <th>Rodzaj ruchu</th>
-                    <th>Przyspieszenie</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Oś pozioma (X)</td>
-                    <td>Jednostajny prostoliniowy</td>
-                    <td>0 m/s²</td>
-                </tr>
-                <tr>
-                    <td>Oś pionowa (Y)</td>
-                    <td>Jednostajnie zmienny</td>
-                    <td>-9,81 m/s² (grawitacja)</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <p class="link-box">Więcej informacji teoretycznych znajdziesz na <a href="https://pl.wikipedia.org/wiki/Rzut_uko%C5%9Bny_(fizyka)" target="_blank">Wikipedii w artykule o rzucie ukośnym</a>.</p>
-    </div>
+    <footer>
+        <p>&copy; 2026 Zadanie 2 – Podstawy HTML i CSS</p>
+    </footer>
 
 </body>
 </html>
