@@ -1,0 +1,193 @@
+\documentclass[11pt]{beamer}
+
+% Kodowanie i język polski
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+
+% Pakiety matematyczne i graficzne
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+
+% Motyw i kolory prezentacji
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Dane strony tytułowej
+\title[Praca i energia w fizyce]{Praca siły zmiennej oraz zasada zachowania energii mechanicznej}
+\subtitle{Podstawy mechaniki klasycznej}
+\author{Jan Kowalski}
+\institute{Wydział Fizyki i Astronomii}
+\date{\today}
+
+\begin{document}
+
+% --- SLAJD 1: Slajd tytułowy ---
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% --- SLAJD 2: Spis treści ---
+\begin{frame}
+    \frametitle{Plan prezentacji}
+    \tableofcontents
+\end{frame}
+
+% ==========================================
+\section{Pojęcie pracy mechanicznej}
+% ==========================================
+
+% --- SLAJD 3: Definicja pracy siły stałej ---
+\begin{frame}
+    \frametitle{Praca siły stałej}
+    W mechanice klasycznej praca jest miarą przekazywania energii przez siłę działającą na ciało podczas jego przemieszczania.
+    
+    \begin{block}{Definicja pracy siły stałej}
+        Jeżeli na ciało działa stała siła $\vec{F}$, a ciało wykonuje przesunięcie $\vec{s}$, to pracę $W$ definiujemy jako iloczyn skalarny tych wektorów:
+        \[
+            W = \vec{F} \cdot \vec{s} = F \cdot s \cdot \cos\alpha
+        \]
+    \end{block}
+    
+    \begin{itemize}
+        \item $F$ -- wartość działającej siły $[\text{N}]$,
+        \item $s$ -- wartość przemieszczenia $[\text{m}]$,
+        \item $\alpha$ -- kąt zawarty między wektorem siły $\vec{F}$ a wektorem przesunięcia $\vec{s}$.
+    \end{itemize}
+\end{frame}
+
+% --- SLAJD 4: Szczególne przypadki wartości pracy ---
+\begin{frame}
+    \frametitle{Kiedy siła wykonuje pracę?}
+    Wartość oraz znak wykonanej pracy zależą bezpośrednio od kąta $\alpha$ między kierunkiem siły a kierunkiem ruchu:
+    
+    \begin{enumerate}
+        \item \textbf{Praca dodatnia ($0^\circ \le \alpha < 90^\circ$):} siła sprzyja ruchowi ciała (np. siła ciągu silnika).
+        \item \textbf{Praca zerowa ($\alpha = 90^\circ$):} siła jest prostopadła do toru ruchu (np. siła dośrodkowa w ruchu po okręgu).
+        \item \textbf{Praca ujemna ($90^\circ < \alpha \le 180^\circ$):} siła hamuje ciało (np. siła tarcia kinetycznego).
+    \end{enumerate}
+
+    \begin{alertblock}{Uwaga!}
+        W układzie SI jednostką pracy jest \textbf{dżul} ($1\,\text{J} = 1\,\text{N} \cdot 1\,\text{m}$). Mimo że praca jest iloczynem wektorów, sama jest wielkością \textbf{skalarną}.
+    \end{alertblock}
+\end{frame}
+
+% ==========================================
+\section{Praca siły zmiennej -- interpretacja graficzna}
+% ==========================================
+
+% --- SLAJD 5: Interpretacja geometryczna (2 kolumny + wykres) ---
+\begin{frame}
+    \frametitle{Praca siły zależnej od położenia}
+    \begin{columns}[T] % Wyrównanie kolumn do góry
+        \begin{column}{0.48\textwidth}
+            Gdy wartość siły zmienia się w trakcie ruchu $F = F(s)$, pracę obliczamy jako pole figury pod wykresem zależności $F(s)$:
+            \[
+                W = \int_{s_1}^{s_2} F(s)\,ds
+            \]
+            Dla siły rosnącej liniowo od zera (np. przy rozciąganiu sprężyny zgodnie z prawem Hooke'a: $F = k \cdot s$) wykresem jest odcinek, a pole pod nim tworzy \textbf{trójkąt prostokątny}.
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{obraz.png}
+            \vspace{0.2cm}
+            \footnotesize\textit{Rys. 1. Wykres zależności siły $F$ od przemieszczenia $s$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- SLAJD 6: Zadanie obliczeniowe na podstawie wykresu ---
+\begin{frame}
+    \frametitle{Obliczenie pracy na podstawie wykresu}
+    \begin{exampleblock}{Przykład obliczeniowy (na podstawie Rys. 1)}
+        Oblicz pracę wykonaną przez siłę przedstawioną na wykresie na drodze od $s_1 = 0\,\text{m}$ do $s_2 = 0{,}5\,\text{m}$.
+    \end{exampleblock}
+    
+    \textbf{Rozwiązanie:}
+    \begin{itemize}
+        \item Z wykresu odczytujemy maksymalną wartość siły dla $s = 0{,}5\,\text{m}$: wynosi ona $F_{\max} = 100\,\text{N}$.
+        \item Pole figury pod wykresem to pole trójkąta o podstawie $s = 0{,}5\,\text{m}$ i wysokości $F_{\max} = 100\,\text{N}$:
+        \[
+            W = P_{\triangle} = \frac{1}{2} \cdot s \cdot F_{\max} = \frac{1}{2} \cdot 0{,}5\,\text{m} \cdot 100\,\text{N} = 25\,\text{J}
+        \]
+        \item Dodatkowo możemy wyznaczyć współczynnik sprężystości:
+        \[
+            k = \frac{F}{s} = \frac{100\,\text{N}}{0{,}5\,\text{m}} = 200\,\frac{\text{N}}{\text{m}}
+        \]
+    \end{itemize}
+\end{frame}
+
+% ==========================================
+\section{Energia mechaniczna i jej zachowanie}
+% ==========================================
+
+% --- SLAJD 7: Rodzaje energii mechanicznej ---
+\begin{frame}
+    \frametitle{Rodzaje energii mechanicznej}
+    Całkowita energia mechaniczna układu $E_m$ jest sumą energii kinetycznej oraz energii potencjalnej:
+    \[
+        E_m = E_k + E_p
+    \]
+    
+    \begin{block}{Podstawowe wzory na energię}
+        \begin{itemize}
+            \item \textbf{Energia kinetyczna:} $E_k = \frac{1}{2} m v^2$ (związana z ruchem ciała o masie $m$ i prędkości $v$).
+            \item \textbf{Energia potencjalna ciężkości:} $E_{p,g} = m g h$ (związana z położeniem na wysokości $h$ w jednorodnym polu grawitacyjnym).
+            \item \textbf{Energia potencjalna sprężystości:} $E_{p,s} = \frac{1}{2} k x^2$ (zmagazynowana w odkształconej sprężynie).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% --- SLAJD 8: Twierdzenie o pracy i energii ---
+\begin{frame}
+    \frametitle{Związek pracy z energią kinetyczną}
+    Praca siły wypadkowej działającej na ciało powoduje zmianę jego energii kinetycznej:
+    \[
+        W_{\text{wyp}} = \Delta E_k = E_{k2} - E_{k1} = \frac{m v_2^2}{2} - \frac{m v_1^2}{2}
+    \]
+    
+    \begin{exampleblock}{Zastosowanie do naszego wykresu}
+        Gdyby ciało o masie $m = 2\,\text{kg}$ spoczywało ($v_1 = 0$), a następnie zostało rozpędzone siłą z wykresu ($W = 25\,\text{J}$) bez oporów ruchu, uzyskałoby prędkość:
+        \[
+            v_2 = \sqrt{\frac{2W}{m}} = \sqrt{\frac{2 \cdot 25\,\text{J}}{2\,\text{kg}}} = \sqrt{25\,\frac{\text{m}^2}{\text{s}^2}} = 5\,\frac{\text{m}}{\text{s}}
+        \]
+    \end{exampleblock}
+\end{frame}
+
+% --- SLAJD 9: Zasada zachowania energii mechanicznej ---
+\begin{frame}
+    \frametitle{Zasada zachowania energii mechanicznej}
+    \begin{block}{Treść zasady}
+        W układzie izolowanym, w którym działają wyłącznie \textbf{siły zachowawcze} (np. grawitacji, sprężystości), całkowita energia mechaniczna pozostaje stała w czasie:
+        \[
+            E_{k1} + E_{p1} = E_{k2} + E_{p2} = \text{const}
+        \]
+    \end{block}
+    
+    \begin{alertblock}{Kiedy zasada nie jest spełniona?}
+        W obecności sił niezachowawczych (opory powietrza, tarcie) część energii mechanicznej zamienia się w energię wewnętrzną (ciepło): $\Delta E_m = W_{\text{niezach}} < 0$.
+    \end{alertblock}
+\end{frame}
+
+% ==========================================
+\section{Podsumowanie}
+% ==========================================
+
+% --- SLAJD 10: Podsumowanie ---
+\begin{frame}
+    \frametitle{Podsumowanie}
+    Najważniejsze wnioski z prezentacji:
+    \begin{enumerate}
+        \item Praca stałej siły to iloczyn skalarny $\vec{F} \cdot \vec{s}$, wyrażany w dżulach $[\text{J}]$.
+        \item Dla siły zmiennej pracę wyznaczamy jako \textbf{pole pod wykresem} $F(s)$.
+        \item Na załączonym wykresie praca siły rosnącej liniowo do $100\,\text{N}$ na drodze $0{,}5\,\text{m}$ wynosi dokładnie $25\,\text{J}$.
+        \item Przy braku oporów ruchu wykonana praca zamienia się w energię kinetyczną lub potencjalną układu.
+    \end{enumerate}
+    
+    \vspace{0.5cm}
+    \centering
+    \large\textbf{Dziękuję za uwagę!}
+\end{frame}
+
+\end{document}
